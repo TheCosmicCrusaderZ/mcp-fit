@@ -1,4 +1,4 @@
-# MCP Fit
+# <img src="assets/mcp-fit.png" alt="" width="40" height="40" align="absmiddle"> MCP Fit
 
 MCP Fit checks whether the requests your app sends still match your server's rules after an update.
 

@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="512" height="512" role="img" aria-labelledby="name">
+  <title id="name">MCP Fit</title>
+  <rect width="128" height="128" rx="30" fill="#102B36"/>
+  <g fill="none" stroke-linecap="round" stroke-linejoin="round">
+    <path stroke="#F1FAF8" stroke-width="10" d="M48 29H35a8 8 0 0 0-8 8v54a8 8 0 0 0 8 8h13M80 99h13a8 8 0 0 0 8-8V66"/>
+    <path stroke="#56E4B0" stroke-width="12" d="m46 62 16 16 39-48"/>
+  </g>
+</svg>
