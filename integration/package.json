@@ -1,0 +1,12 @@
+{
+  "name": "mcp-fit-integration",
+  "private": true,
+  "type": "module",
+  "scripts": { "test": "node --test live.test.js" },
+  "dependencies": {
+    "pw-before": "npm:@playwright/mcp@0.0.68",
+    "pw-after": "npm:@playwright/mcp@0.0.88",
+    "@modelcontextprotocol/server-everything": "2.5.0",
+    "@modelcontextprotocol/server-filesystem": "2.5.0"
+  }
+}

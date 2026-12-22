@@ -1,0 +1,87 @@
+# MCP Fit
+
+MCP Fit checks whether the requests your app sends still match your server's rules after an update.
+
+Apps use the Model Context Protocol (MCP) to find and use tools on a server. Say a weather tool used to accept a city on its own. Now it also requires a temperature unit. MCP Fit shows you which requests need fixing without calling the weather service.
+
+## Try the weather example
+
+You'll need [Node.js](https://nodejs.org/) 22 or 24. It comes with npm. Download or clone this repository, then open a terminal in the folder that contains `package.json`. On Windows, you can right-click inside the folder and choose **Open in Terminal**.
+
+Run these commands one at a time:
+
+```sh
+npm ci
+npm run demo
+```
+
+The first command installs the project's dependencies. The second starts the included example server and checks two requests. You don't need an AI app, an API key or your own server.
+
+Look for `PASS legacy` and `PASS modern`. Those are two ways an app can connect to an MCP server. The demo supports both. Under each one, `0/2 cases failed` means both requests fit the tool's rules.
+
+## See what a broken request looks like
+
+Run this from the same folder:
+
+```sh
+node src/cli.js --cases examples/cases.json -- node examples/server.js --breaking
+```
+
+**This one should fail.** The `--breaking` option tells the example server to require `units`. Look for these lines:
+
+```text
+× city-only (weather) rejected
+  /units [required] Missing required field. Supply it or check whether it was renamed.
+✓ explicit-units (weather) accepted
+```
+
+Open [the two requests](examples/cases.json). The first sends `{"city":"Makassar"}`. The second includes `"units":"C"`, so it still works.
+
+To try the fix, save a copy of `examples/cases.json` as `fixed.local.json` in the project folder. In the first request, change `arguments` to `{"city":"Makassar","units":"C"}`. Then check your copy:
+
+```sh
+node src/cli.js --cases fixed.local.json -- node examples/server.js --breaking
+```
+
+You should now see `0/2 cases failed`. Both requests match the rules the server publishes, called a *schema*. This check can't tell you whether the weather service is online or the forecast is right.
+
+## Check your own server
+
+If your app starts a **local server**, put its usual start command after `--`. For example, if you normally start it with `node dist/server.js`, run:
+
+```sh
+node src/cli.js doctor --era auto -- node dist/server.js
+```
+
+Replace `dist/server.js` with the path to your server. Use quotes if the path contains spaces. MCP Fit runs that command with your permissions, so only use code you trust.
+
+If you have a **server URL**, replace the example address with your server's Streamable HTTP address:
+
+```sh
+node src/cli.js doctor --era auto --url https://example.org/mcp
+```
+
+`doctor` checks the connection, lists the tools and flags issues such as missing descriptions. `--era auto` lets it find a connection method that works. Leave that option out to test both methods separately. A server can pass one and fail the other.
+
+## Open a report in your browser
+
+```sh
+node src/cli.js doctor --era auto --html report.html -- node examples/server.js
+```
+
+Double-click `report.html` in the project folder. Search for `weather` to see which fields lack descriptions. These are suggestions, so the check can still pass. Pick a new filename the next time you run it. MCP Fit won't overwrite a report.
+
+The report works offline. Review it before sharing: tool descriptions and schemas can include private examples or defaults.
+
+## If you're stuck
+
+| What you see | What to try |
+| --- | --- |
+| `node` or `npm` isn't recognized | Install Node.js, reopen the terminal and run `node --version`. |
+| `Cannot find module` | Check that you're in the project folder, run `npm ci`, then check the path after `--`. |
+| `method not found` during `server/discover` | Try `--era legacy`. Some servers only support the older connection method. |
+| `PASS` but `no consumer examples checked` | The connection worked. Add `--cases` with examples for your own tools to check their inputs. |
+
+For more detail, see [how to compare releases](docs/reference.md#compare-two-releases), [troubleshooting](docs/reference.md#troubleshooting-a-failed-check) or [the full command reference](docs/reference.md). To report a bug or run the test suite, see [Contributing](CONTRIBUTING.md).
+
+[MIT license](LICENSE)

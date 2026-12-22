@@ -1,0 +1,7 @@
+{
+  "minTools": 1,
+  "requiredTools": ["weather"],
+  "minCoveragePercent": 100,
+  "maxCatalogBytes": 32768,
+  "failOn": ["DUPLICATE", "LARGE_SCHEMA"]
+}

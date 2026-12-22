@@ -1,0 +1,4 @@
+[
+  { "id": "city-only", "name": "weather", "arguments": { "city": "Makassar" } },
+  { "id": "explicit-units", "name": "weather", "arguments": { "city": "Tokyo", "units": "C" } }
+]

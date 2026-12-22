@@ -1,0 +1,49 @@
+name: MCP Fit compatibility
+description: Compare trusted MCP snapshots and write a GitHub job summary without launching a server
+inputs:
+  from:
+    description: Current tools snapshot
+    required: true
+  baseline:
+    description: Previous tools snapshot
+  cases:
+    description: Consumer examples JSON
+  policy:
+    description: CI policy JSON
+  all:
+    description: Include prompts, resources and templates
+    default: 'false'
+  strict:
+    description: Fail on any changed schema
+    default: 'false'
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-node@v4
+      with:
+        node-version: '24'
+    - name: Check MCP snapshots
+      shell: bash
+      env:
+        FIT_FROM: ${{ inputs.from }}
+        FIT_BASELINE: ${{ inputs.baseline }}
+        FIT_CASES: ${{ inputs.cases }}
+        FIT_POLICY: ${{ inputs.policy }}
+        FIT_ALL: ${{ inputs.all }}
+        FIT_STRICT: ${{ inputs.strict }}
+      run: |
+        set -euo pipefail
+        dir="$(mktemp -d "$RUNNER_TEMP/mcp-fit.XXXXXXXX")"
+        cp -R "$GITHUB_ACTION_PATH/src" "$GITHUB_ACTION_PATH/package.json" "$GITHUB_ACTION_PATH/package-lock.json" "$dir/"
+        (cd "$dir" && npm ci --ignore-scripts --no-fund --no-audit)
+        args=(doctor --json --github-summary "--from=$FIT_FROM")
+        if [[ -n "$FIT_BASELINE" ]]; then args+=("--baseline=$FIT_BASELINE"); fi
+        if [[ -n "$FIT_CASES" ]]; then args+=("--cases=$FIT_CASES"); fi
+        if [[ -n "$FIT_POLICY" ]]; then args+=("--policy=$FIT_POLICY"); fi
+        if [[ "$FIT_ALL" == true ]]; then args+=(--all); fi
+        if [[ "$FIT_STRICT" == true ]]; then args+=(--strict); fi
+        node "$dir/src/cli.js" "${args[@]}" > "$dir/check.json" || {
+          status=$?
+          echo 'MCP Fit failed. Check the job summary or verify input files and configuration.'
+          exit "$status"
+        }
