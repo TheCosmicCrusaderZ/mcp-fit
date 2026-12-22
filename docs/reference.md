@@ -17,6 +17,18 @@ node src/cli.js doctor --all --html health.html --markdown health.md -- node exa
 node src/cli.js doctor --url https://example.org/mcp --era auto --all --save inventory.json
 ```
 
+## Check a client config
+
+```sh
+node src/cli.js config examples/mcp.json --json
+```
+
+Use a local, strict JSON file with one top-level `mcpServers` or `servers` object. Comments, trailing commas and TOML aren't supported. `config` reads only the file you choose. It doesn't search your computer for settings, edit the file, run a command or contact remote servers.
+
+For local entries it checks `command`, `args`, `env` and `cwd`. Bare commands are looked up on this terminal's PATH. Relative paths start at the config folder unless you set `cwd`. A direct Node or Python script in the first argument is checked for existence. Windows command scripts may require a client-specific launcher. Variable substitutions and custom PATH settings need manual review. For remote entries it checks `url` or `serverUrl` and the shape of `headers`, not authentication or reachability.
+
+Exit 0 allows warnings and disabled entries, 1 means an entry needs fixing, and 2 means the file or command couldn't be read. Output includes server names and field names, but omits command values, arguments, URLs, headers and environment values. Don't put secrets in server names.
+
 ## Compare two releases
 
 A snapshot is a JSON file containing the tools and rules a server advertised. Save one from the version people use today. That file is your baseline.

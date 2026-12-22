@@ -9,11 +9,13 @@ import { checkCases, compare, contract } from './contracts.js';
 import { diagnose, fault } from './diagnostics.js';
 import { inspectCatalog, doctorLines } from './doctor.js';
 import { explainRun, guide, tutorial } from './guide.js';
+import { inspectConfig, configText } from './config.js';
 
 const help = `MCP Fit checks a server's tool definitions without calling its tools.
 
 New here? Run mcp-fit start for a guided check, or mcp-fit learn for a demo.
 Use mcp-fit check for a short explanation or mcp-fit doctor for technical details.
+Check setup without starting any servers: mcp-fit config path/to/mcp.json [--json]
 
 Choose one way to connect:
   mcp-fit doctor --era auto -- node server.js
@@ -103,6 +105,16 @@ function render(run, doctor) {
 const clean = text => text.replace(/[\x00-\x1f\x7f-\x9f]/g, '?');
 
 async function main(args) {
+  if (args[0] === 'config') {
+    const files = args.slice(1).filter(arg => arg !== '--json');
+    const usage = 'Usage: mcp-fit config <file.json> [--json]';
+    if (files[0] === '--help' || files[0] === '-h') return console.log(usage);
+    if (files.length !== 1 || files[0].startsWith('-')) throw new Error(usage);
+    const result = await inspectConfig(files[0]);
+    console.log(args.includes('--json') ? JSON.stringify(result, null, 2) : configText(result));
+    process.exitCode = result.ok ? 0 : 1;
+    return;
+  }
   if (args.length === 1 && args[0] === 'start') return guide(main);
   if (args.length === 1 && args[0] === 'learn') return tutorial();
   const beginner = args[0] === 'check';

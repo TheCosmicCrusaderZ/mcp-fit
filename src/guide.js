@@ -89,13 +89,13 @@ export async function guide(run) {
     return answer.done ? null : answer.value.trim();
   };
   try {
-    console.log('MCP Fit\n1. Learn with the weather example\n2. Check a server URL\n3. Check a saved snapshot (JSON)\n4. Start a local JavaScript server\nQ. Quit');
+    console.log('MCP Fit\n1. Learn with the weather example\n2. Check a server URL\n3. Check a saved snapshot (JSON)\n4. Start a local JavaScript server\n5. Check a client config without starting servers\nQ. Quit');
     let args;
     while (!args) {
-      const choice = await ask('Choose 1–4 or press Enter for the example: ');
+      const choice = await ask('Choose 1–5 or press Enter for the example: ');
       if (choice === null || choice.toLowerCase() === 'q') return;
       if (choice === '' || choice === '1') return await tutorial(ask);
-      if (!['2','3','4'].includes(choice)) continue;
+      if (!['2','3','4','5'].includes(choice)) continue;
       const remote = choice === '2', local = choice === '4';
       const value = await ask(remote ? 'Trusted MCP URL (no passwords or tokens): ' : 'File path (not a command): ');
       if (value === null) return;
@@ -107,10 +107,10 @@ export async function guide(run) {
         const answer = await ask('This runs the file with your permissions. Type yes only if you trust it: ');
         if (answer?.toLowerCase() !== 'yes') return;
       }
-      args = local ? ['--', process.execPath, '--', path] : [remote ? '--url' : '--from', path];
+      args = choice === '5' ? ['config', path] : local ? ['check', '--', process.execPath, '--', path] : ['check', remote ? '--url' : '--from', path];
     }
     do {
-      try { await run(['check', ...args]); }
+      try { await run(args); }
       catch (error) { console.log(plain(error.message)); process.exitCode = 2; }
       if (!process.exitCode) break;
     } while ((await ask('After fixing the problem, type r to retry or press Enter to exit: '))?.toLowerCase() === 'r');

@@ -1,0 +1,6 @@
+{
+  "mcpServers": {
+    "weather": { "command": "node", "args": ["server.js"], "cwd": "." },
+    "remote-example": { "url": "https://example.org/mcp" }
+  }
+}

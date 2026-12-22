@@ -1,6 +1,6 @@
 {
   "name": "mcp-fit-local",
-  "version": "0.7.0",
+  "version": "0.8.0",
   "description": "Check MCP contracts, example coverage and release compatibility over stdio and Streamable HTTP",
   "type": "module",
   "license": "MIT",

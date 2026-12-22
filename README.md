@@ -49,6 +49,18 @@ node src/cli.js --cases fixed.local.json -- node examples/server.js --breaking
 
 You should now see `0/2 cases failed`. Both requests match the rules the server publishes, called a *schema*. This check can't tell you whether the weather service is online or the forecast is right.
 
+## When a server won't start
+
+Choose option 5 in `npm start` and enter the path to your app's MCP settings file. You can also try the included example:
+
+```sh
+node src/cli.js config examples/mcp.json
+```
+
+This checks the JSON and looks for local programs and scripts. It won't launch a server, install anything or connect to a URL. `FIX` points to a problem, such as a missing script. `REVIEW` means the result depends on how your app starts the server. `OK` means the checks found no setup problem, not that the server is online.
+
+If the command works in your terminal but fails in a desktop app, the two may look in different folders. Try the full path to the program and script. See [config checks](docs/reference.md#check-a-client-config) for supported formats.
+
 ## Check your own server
 
 If your app starts a **local server**, put its usual start command after `--`. For example, if you normally start it with `node dist/server.js`, run:
