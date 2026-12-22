@@ -4,7 +4,7 @@ MCP Fit checks whether the requests your app sends still match your server's rul
 
 Apps use the Model Context Protocol (MCP) to find and use tools on a server. Say a weather tool used to accept a city on its own. Now it also requires a temperature unit. MCP Fit shows you which requests need fixing without calling the weather service.
 
-## Try the weather example
+## Start here
 
 You'll need [Node.js](https://nodejs.org/) 22 or 24. It comes with npm. Download or clone this repository, then open a terminal in the folder that contains `package.json`. On Windows, you can right-click inside the folder and choose **Open in Terminal**.
 
@@ -12,14 +12,18 @@ Run these commands one at a time:
 
 ```sh
 npm ci
-npm run demo
+npm start
 ```
 
-The first command installs the project's dependencies. The second starts the included example server and checks two requests. You don't need an AI app, an API key or your own server.
+The first command installs the project's dependencies. The second opens a menu in your terminal. If you installed the command from a release that includes the guide, run `mcp-fit start` instead.
 
-Look for `PASS legacy` and `PASS modern`. Those are two ways an app can connect to an MCP server. The demo supports both. Under each one, `0/2 cases failed` means both requests fit the tool's rules.
+Press Enter to try the weather example. You don't need an AI app, an API key or your own server. The guide tests two requests, shows why one stops working after an update, then asks you to pick `C` or `F`. It checks your fix on a copy and leaves the files alone.
 
-## See what a broken request looks like
+If you have a server already, choose its URL, a saved JSON snapshot or a local JavaScript file. Only run a file you trust. If a check fails, fix the problem and type `r` to retry the same check.
+
+Prefer to watch the example without answering questions? Run `npm run learn`.
+
+## Try the weather example by hand
 
 Run this from the same folder:
 
@@ -50,7 +54,7 @@ You should now see `0/2 cases failed`. Both requests match the rules the server 
 If your app starts a **local server**, put its usual start command after `--`. For example, if you normally start it with `node dist/server.js`, run:
 
 ```sh
-node src/cli.js doctor --era auto -- node dist/server.js
+node src/cli.js check -- node dist/server.js
 ```
 
 Replace `dist/server.js` with the path to your server. Use quotes if the path contains spaces. MCP Fit runs that command with your permissions, so only use code you trust.
@@ -58,10 +62,10 @@ Replace `dist/server.js` with the path to your server. Use quotes if the path co
 If you have a **server URL**, replace the example address with your server's Streamable HTTP address:
 
 ```sh
-node src/cli.js doctor --era auto --url https://example.org/mcp
+node src/cli.js check --url https://example.org/mcp
 ```
 
-`doctor` checks the connection, lists the tools and flags issues such as missing descriptions. `--era auto` lets it find a connection method that works. Leave that option out to test both methods separately. A server can pass one and fail the other.
+`check` tries to find a connection method that works and gives you a short explanation. Replace `check` with `doctor` for timings and separate tests of the older and newer connection methods. A server can pass one and fail the other.
 
 ## Open a report in your browser
 

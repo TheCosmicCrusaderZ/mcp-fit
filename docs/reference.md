@@ -1,6 +1,13 @@
 # MCP Fit command reference
 
-Start with the [weather demo](../README.md) if this is your first run. Run commands from the project folder. If you installed the command separately, replace `node src/cli.js` with `mcp-fit`.
+Start with the [guided demo](../README.md#start-here) if this is your first run. Run commands from the project folder. If you installed the command separately, replace `node src/cli.js` with `mcp-fit`.
+
+| Command | When to use it |
+| --- | --- |
+| `npm start` or `mcp-fit start` | Choose a tutorial or walk through a check in your terminal. The local file option runs one trusted Node.js script without extra arguments. |
+| `npm run learn` or `mcp-fit learn` | Watch the tutorial without prompts. The example fixes a copy in memory. |
+| `node src/cli.js check -- node examples/server.js` | Get a short explanation, including suggestions. Uses automatic connection selection by default. |
+| `node src/cli.js doctor -- node examples/server.js` | Inspect timings, descriptions and both protocol versions. |
 
 Choose one source: a local command after `--`, a server address after `--url`, or a saved snapshot after `--from`. Put all MCP Fit options before `--`.
 

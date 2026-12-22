@@ -8,8 +8,12 @@ import { probe } from './probe.js';
 import { checkCases, compare, contract } from './contracts.js';
 import { diagnose, fault } from './diagnostics.js';
 import { inspectCatalog, doctorLines } from './doctor.js';
+import { explainRun, guide, tutorial } from './guide.js';
 
 const help = `MCP Fit checks a server's tool definitions without calling its tools.
+
+New here? Run mcp-fit start for a guided check, or mcp-fit learn for a demo.
+Use mcp-fit check for a short explanation or mcp-fit doctor for technical details.
 
 Choose one way to connect:
   mcp-fit doctor --era auto -- node server.js
@@ -99,6 +103,10 @@ function render(run, doctor) {
 const clean = text => text.replace(/[\x00-\x1f\x7f-\x9f]/g, '?');
 
 async function main(args) {
+  if (args.length === 1 && args[0] === 'start') return guide(main);
+  if (args.length === 1 && args[0] === 'learn') return tutorial();
+  const beginner = args[0] === 'check';
+  if (beginner) args = args.slice(1);
   if (args[0] === '--json' && args[1] === 'doctor') args = ['doctor', '--json', ...args.slice(2)];
   const doctor = args[0] === 'doctor';
   if (doctor) args = args.slice(1);
@@ -165,7 +173,7 @@ async function main(args) {
         };
       }
       result.coverage = coverage(result);
-      if (doctor || policy) result.doctor = inspectCatalog(snapshot, trace);
+      if (doctor || beginner || policy) result.doctor = inspectCatalog(snapshot, trace);
       if (policy) {
         result.policyFailures = evaluate(policy, result, trace);
         result.errors.push(...result.policyFailures);
@@ -199,7 +207,8 @@ async function main(args) {
     if (!opts.json) console.log(`Report: ${clean(opts.html)}`);
   }
   const title = doctor ? `MCP FIT DOCTOR · ${runs.filter(r => r.ok).length}/${runs.length} profiles passed\n\n` : '';
-  console.log(opts.json ? JSON.stringify({ ok, runs }, null, 2) : title + runs.map(r => render(r, doctor || policy)).join('\n\n'));
+  const describe = r => beginner ? (runs.length > 1 ? `${r.era}: ` : '') + explainRun(r) : render(r, doctor || policy);
+  console.log(opts.json ? JSON.stringify({ ok, runs }, null, 2) : title + runs.map(describe).join('\n\n'));
   process.exitCode = ok ? 0 : 1;
 }
 
